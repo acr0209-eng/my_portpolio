@@ -5,49 +5,13 @@ React + Vite 기반 포트폴리오 사이트입니다.
 - 배포: GitHub Pages
 - 글 CMS: Firebase Authentication + Cloud Firestore
 - Notion 대표 작업: `src/data/posts.json`
-- Notion 학습 지도: `src/data/knowledge.json` + `src/data/knowledge-current.json`
-- 학습노트 본문: `public/knowledge-content.json` + 최신 Overlay 파일들
 - 방문자 모니터링 실험: `exposurewatch-backend`
 
 ## 콘텐츠 구조
 
-Notion에서 관리하는 프로젝트와 학습 기록을 포트폴리오에서 바로 탐색할 수 있도록 구성합니다.
-
-- **Selected Work**: 공개 프로젝트·분석·실습을 사이트 내부 Case Study로 제공
-- **Knowledge Atlas**: 기존 학습기록을 보존하면서 최신 Notion 스냅샷을 병합해 표시
-- **Latest study snapshot**: 2026-08-24
-- **Study Notes**: 76개
-- **Learning Domains**: 10개
-
-Knowledge Atlas의 현재 주요 분야:
-
-- Cloud, IAM & DevSecOps
-- Governance & Human Risk
-- Incident Response & CTI
-- Web & Application Security
-- Systems & Network
-- Container & Cloud Native
-- **3-1학기 · 보안통계학**
-- **3-1학기 · 사이버보안**
-- **3-1학기 · 산업보안범죄**
-- **화이트햇 · AI 오픈소스 / Open Source Supply Chain**
-
-3-1학기에서는 Pandas·EDA·가설검정·ANOVA·회귀분석, 시스템·네트워크·웹 보안, 산업보안범죄와 인간행동·억제·사회학 이론을 정리합니다. 화이트햇 학습기록은 Cloud/DevSecOps·컨테이너·침해사고 대응·CTI·생성형 AI에 더해 Open Source Supply Chain과 Dependency Risk까지 확장합니다.
-
-### 최신 데이터 병합 방식
-
-기존 스냅샷을 삭제하지 않고 최신 데이터를 Overlay합니다.
-
-1. `src/data/knowledge.json`: 기존 Knowledge Atlas 데이터
-2. `src/data/knowledge-current.json`: 최신 Notion 인덱스와 3-1학기·AI 오픈소스 항목
-3. `public/knowledge-content.json`: 기존 학습노트 본문
-4. `public/knowledge-content-current.json`: 3-1학기·최신 추가 본문
-5. `public/knowledge-content-whitehat-core.json`: 웹·Linux·Network·CTI·침해사고 대응 최신 본문
-6. `public/knowledge-content-whitehat-infra.json`: DevSecOps·Container·AWS 최신 본문
-7. `public/knowledge-content-whitehat-governance.json`: Consulting·Governance 최신 본문
-8. `public/knowledge-content-whitehat-isms.json`: ISMS-P 01~10 최신 본문
-
-동일한 노트 ID가 여러 데이터에 존재하면 **가장 뒤의 최신 Overlay 본문을 우선**합니다. 기존 기록은 그대로 fallback으로 사용할 수 있습니다.
+- **Selected Work**에는 `src/data/posts.json`에 등록한 작업과 CMS에서 공개한 글을 표시합니다.
+- **Journey**의 교육 이력은 `src/App.jsx`의 `experienceItems`에서 관리합니다.
+- **Study Notes**는 `src/data/knowledge.json`의 `domains[].items`에 공개할 글이 있을 때만 표시합니다. 본문이 있는 글은 `public/knowledge-content.json`의 `notes[slug].body`에서 Markdown을 읽습니다. `public`에 넣은 파일은 목록에 없어도 배포됩니다.
 
 ## 자동 배포
 

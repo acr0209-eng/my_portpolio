@@ -103,10 +103,10 @@ const normalizeMarkdown = (source = '') => {
 
 const experienceItems = [
   {
-    period: 'NOW',
-    title: '화이트햇 스쿨 4기',
+    period: '2026.12.10',
+    title: '화이트햇 스쿨 4기 수료',
     meta: 'Security Training',
-    description: '시스템, 네트워크, 웹 보안의 기본기를 익히며 직접 실습하고 기록하는 교육 과정에 참여하고 있습니다.',
+    description: '총 238시간 동안 시스템·네트워크·웹 보안의 기본기를 익히고 실습했습니다.',
   },
   {
     period: 'ONGOING',
@@ -181,70 +181,10 @@ const sortPortfolioPosts = (items) => [...items].sort((a, b) => {
 
 const orderedNotionPosts = sortPortfolioPosts(notionPosts);
 
-const notionStudyOrder = [
-  '3b73f93e21d5818d9e4efd090c9fb007',
-  '3b73f93e21d581e6b110d68162275faf',
-  '3b83f93e21d581b28fd3f2c49b5ecbd9',
-  '3bb3f93e21d58132a9f0e1b02703fdd5',
-  '3b23f93e21d581d19b14c0ad8ed5a618',
-  '3b23f93e21d58155874afc26a13acc3e',
-  '3b23f93e21d581ef8df7c3b160f32aed',
-  '3b23f93e21d581eea790fc5ff3230986',
-  '3b23f93e21d581e6bde0e80f9cd8f387',
-  '3b23f93e21d58190976bc5b7f4491945',
-  '3c13f93e21d581568a34c1977b0692d4',
-  '3c13f93e21d581eb8dadeeb84ac6f545',
-  '3c13f93e21d581e19273f002b5816db0',
-  '3c13f93e21d58176b463f304c949954d',
-  '3c23f93e21d5810cbd5aca5f85e65f65',
-  '3b13f93e21d581e88f29dfb60c5f1604',
-  '3b13f93e21d581c3a43fca5b0d1551f6',
-  '3b13f93e21d58187acc1e1d2cce73a06',
-  '3b13f93e21d581c0afcad5e028031317',
-  '3b13f93e21d581f3b8ebe074cbfeae3f',
-  '3b23f93e21d5810ca9c4d3f953890ee0',
-  '3b23f93e21d581ccb506c3a7d9260556',
-  '3b23f93e21d58163bec4c03a249d633a',
-  '3b23f93e21d5810f89ffc66ec3aeb20f',
-  '3b33f93e21d581a49167d86dec68dfcf',
-  '3b43f93e21d5817bbdd4d7ee730c16bc',
-  '3b43f93e21d581379a4cc55bcdd734eb',
-  '3b43f93e21d58121980ef2e8f8e856dc',
-  '3b43f93e21d5817183fef91da84f0e81',
-  '3b43f93e21d58165be16f5cb1012d37f',
-  '3b43f93e21d581d3ab2dd0af2b9c263e',
-  '3b63f93e21d581619527f8528bed313f',
-  '3bc3f93e21d581b0856ae7db125238ee',
-  '3bc3f93e21d5811894cfe6c0761f14eb',
-  '3bc3f93e21d581c5956de813ba26f826',
-  '3bf3f93e21d581c2a4b5e879f2a3074b',
-  '3bf3f93e21d58147b65deffbd34d319a',
-  '3bf3f93e21d5816aba2be96972cccc03',
-  '3bf3f93e21d58171997fc8eb67806eac',
-  '3bf3f93e21d581f4aa45ff0d29cc7ebb',
-  '3bf3f93e21d581189832db8dddb59c71',
-  '3bf3f93e21d581f1bdccf62137aafe09',
-  '3bf3f93e21d581bc812cc1341736d6a8',
-  '3bf3f93e21d5814e9be8e2dcd201bd83',
-  '3bf3f93e21d581b1a48de312c6abf0b1',
-  '3bf3f93e21d581a6b09bee41325666de',
-  '3bf3f93e21d5813080f5d4be8315312e',
-  '3bf3f93e21d58192a165ffb6db007dd7',
-  '3bf3f93e21d581cc8c08ce152b951f8a',
-  '3bf3f93e21d5817f9439f8a54d3a35d8',
-];
-
-const notionStudyOrderIndex = new Map(
-  notionStudyOrder.map((id, index) => [id, index]),
+const hasStudyNotes = knowledgeItems.length > 0;
+const orderedKnowledgeItems = [...knowledgeItems].sort(
+  (a, b) => getMillis(b.date) - getMillis(a.date) || a.title.localeCompare(b.title, 'ko-KR'),
 );
-
-const orderedKnowledgeItems = [...knowledgeItems].sort((a, b) => {
-  const aOrder = notionStudyOrderIndex.get(a.id.replaceAll('-', '')) ?? Number.MAX_SAFE_INTEGER;
-  const bOrder = notionStudyOrderIndex.get(b.id.replaceAll('-', '')) ?? Number.MAX_SAFE_INTEGER;
-
-  if (aOrder !== bOrder) return aOrder - bOrder;
-  return getMillis(b.date) - getMillis(a.date) || a.title.localeCompare(b.title, 'ko-KR');
-});
 
 function App() {
   const revealRefs = useRef([]);
@@ -289,7 +229,7 @@ function App() {
   useEffect(() => {
     if (!['#home', '#about', '#work', '#knowledge', '#experience'].includes(hash)) return;
     window.requestAnimationFrame(() => {
-      document.querySelector(hash)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      document.querySelector(hash === '#knowledge' && !hasStudyNotes ? '#work' : hash)?.scrollIntoView({ behavior: 'auto', block: 'start' });
     });
   }, [hash]);
 
@@ -567,7 +507,7 @@ function App() {
           <nav className="nav-links" aria-label="주요 메뉴">
             <a href="#about">ABOUT</a>
             <a href="#work">WORK</a>
-            <a href="#knowledge">STUDY</a>
+            {hasStudyNotes && <a href="#knowledge">STUDY</a>}
             <a href="#experience">JOURNEY</a>
           </nav>
         )}
@@ -578,13 +518,17 @@ function App() {
   if (knowledgeSlug) {
     return renderShell(
       <>
-        {renderHeader({ href: '#knowledge', label: 'BACK TO ATLAS' })}
+        {renderHeader(hasStudyNotes
+          ? { href: '#knowledge', label: 'BACK TO ATLAS' }
+          : { href: '#work', label: 'BACK TO WORK' })}
         <main id="main-content" className="article-page knowledge-article-page">
           {!selectedKnowledgeItem ? (
             <div className="container empty-page">
               <p className="section-kicker">404 / NOTE NOT FOUND</p>
               <h1>학습 기록을 찾을 수 없습니다.</h1>
-              <a className="primary-button" href="#knowledge">Knowledge Atlas로 돌아가기</a>
+              <a className="primary-button" href={hasStudyNotes ? '#knowledge' : '#work'}>
+                {hasStudyNotes ? 'Study Notes로 돌아가기' : 'Selected Work 보기'}
+              </a>
             </div>
           ) : (
             <>
@@ -832,7 +776,7 @@ function App() {
               </p>
               <div className="hero-actions">
                 <a className="primary-button" href="#work">VIEW WORK <span>↓</span></a>
-                <a className="text-link" href="#knowledge">STUDY 57 →</a>
+                {hasStudyNotes && <a className="text-link" href="#knowledge">STUDY {knowledgeItems.length} →</a>}
               </div>
             </div>
 
@@ -988,126 +932,128 @@ function App() {
           </div>
         </section>
 
-        <section id="knowledge" className="section knowledge-section">
-          <div className="container">
-            <div className="section-heading reveal" ref={addReveal}>
-              <div>
-                <p className="section-kicker">03 / KNOWLEDGE ATLAS</p>
-                <h2>Study Notes</h2>
+        {hasStudyNotes && (
+          <section id="knowledge" className="section knowledge-section">
+            <div className="container">
+              <div className="section-heading reveal" ref={addReveal}>
+                <div>
+                  <p className="section-kicker">03 / KNOWLEDGE ATLAS</p>
+                  <h2>Study Notes</h2>
+                </div>
+                <p>공부 기록 {knowledgeItems.length}개를 {knowledgeData.domains.length}개 분야로 정리했습니다.</p>
               </div>
-              <p>Notion 공부 기록 57개를 6개 분야로 정리했습니다.</p>
-            </div>
 
-            <div className="atlas-summary reveal" ref={addReveal}>
-              <div>
-                <strong>{knowledgeData.totalItems}</strong>
-                <span>STUDY NOTES</span>
+              <div className="atlas-summary reveal" ref={addReveal}>
+                <div>
+                  <strong>{knowledgeItems.length}</strong>
+                  <span>STUDY NOTES</span>
+                </div>
+                <div>
+                  <strong>{knowledgeData.domains.length}</strong>
+                  <span>LEARNING DOMAINS</span>
+                </div>
               </div>
-              <div>
-                <strong>{knowledgeData.domains.length}</strong>
-                <span>LEARNING DOMAINS</span>
-              </div>
-            </div>
 
-            <div className="knowledge-browser">
-              <div className="type-filter study-domain-filter" role="group" aria-label="학습 분야">
-                <button
-                  type="button"
-                  className={activeDomain === 'all' ? 'active' : ''}
-                  onClick={() => handleKnowledgeDomainChange('all')}
-                  aria-pressed={activeDomain === 'all'}
-                >
-                  ALL STUDY <sup>{knowledgeData.totalItems}</sup>
-                </button>
-                {knowledgeData.domains.map((domain) => (
+              <div className="knowledge-browser">
+                <div className="type-filter study-domain-filter" role="group" aria-label="학습 분야">
                   <button
                     type="button"
-                    key={domain.id}
-                    className={activeDomain === domain.id ? 'active' : ''}
-                    onClick={() => handleKnowledgeDomainChange(domain.id)}
-                    aria-pressed={activeDomain === domain.id}
+                    className={activeDomain === 'all' ? 'active' : ''}
+                    onClick={() => handleKnowledgeDomainChange('all')}
+                    aria-pressed={activeDomain === 'all'}
                   >
-                    {domain.number} {domain.title} <sup>{domain.items.length}</sup>
+                    ALL STUDY <sup>{knowledgeItems.length}</sup>
                   </button>
-                ))}
-              </div>
-
-              <div className="atlas-detail">
-                <div className="knowledge-toolbar">
-                  <label>
-                    <span>SEARCH NOTES</span>
-                    <input
-                      type="search"
-                      value={knowledgeQuery}
-                      onChange={(event) => setKnowledgeQuery(event.target.value)}
-                      placeholder="제목 또는 분야 검색"
-                    />
-                  </label>
-                  <p><strong>{filteredKnowledgeItems.length}</strong> NOTES</p>
-                </div>
-                <div className="atlas-detail-header atlas-study-header">
-                  <div className="atlas-scope-count">
-                    <span>{activeDomain === 'all' ? 'ALL' : selectedDomain.number}</span>
-                    <strong>{filteredKnowledgeItems.length} / {knowledgeData.totalItems}</strong>
-                  </div>
-                  <div>
-                    <p className="section-kicker">
-                      {activeDomain === 'all' ? 'STUDY ARCHIVE / 전체 학습 기록' : `${selectedDomain.number} / ${selectedDomain.korean}`}
-                    </p>
-                    <h3>{activeDomain === 'all' ? 'All Study Notes' : selectedDomain.title}</h3>
-                    <p>
-                      {activeDomain === 'all'
-                        ? '검색하거나 분야를 선택해 빠르게 좁힐 수 있습니다.'
-                        : selectedDomain.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="knowledge-note-list">
-                  {displayedKnowledgeItems.map((item, index) => (
-                    <a
-                      key={item.id}
-                      className="knowledge-note"
-                      href={`#note/${item.slug}`}
-                      aria-label={`${item.title} 상세 보기`}
+                  {knowledgeData.domains.map((domain) => (
+                    <button
+                      type="button"
+                      key={domain.id}
+                      className={activeDomain === domain.id ? 'active' : ''}
+                      onClick={() => handleKnowledgeDomainChange(domain.id)}
+                      aria-pressed={activeDomain === domain.id}
                     >
-                      <span className="note-index">{String(index + 1).padStart(2, '0')}</span>
-                      <div>
-                        <span className="note-type">{activeDomain === 'all' ? `${item.domainTitle} / STUDY` : 'STUDY'}</span>
-                        <h4>{item.title}</h4>
-                      </div>
-                      <div className="note-meta">
-                        <time dateTime={item.date}>{item.date.replaceAll('-', '.')}</time>
-                        <span className="note-open">READ ↗</span>
-                      </div>
-                    </a>
+                      {domain.number} {domain.title} <sup>{domain.items.length}</sup>
+                    </button>
                   ))}
                 </div>
-                {filteredKnowledgeItems.length === 0 && (
-                  <div className="empty-state">검색 결과가 없습니다.</div>
-                )}
-                {displayedKnowledgeItems.length < filteredKnowledgeItems.length && (
-                  <button
-                    className="knowledge-more"
-                    type="button"
-                    onClick={() => setVisibleKnowledgeLimit((current) => current + 12)}
-                  >
-                    MORE NOTES <span>{displayedKnowledgeItems.length} / {filteredKnowledgeItems.length}</span>
-                  </button>
-                )}
+
+                <div className="atlas-detail">
+                  <div className="knowledge-toolbar">
+                    <label>
+                      <span>SEARCH NOTES</span>
+                      <input
+                        type="search"
+                        value={knowledgeQuery}
+                        onChange={(event) => setKnowledgeQuery(event.target.value)}
+                        placeholder="제목 또는 분야 검색"
+                      />
+                    </label>
+                    <p><strong>{filteredKnowledgeItems.length}</strong> NOTES</p>
+                  </div>
+                  <div className="atlas-detail-header atlas-study-header">
+                    <div className="atlas-scope-count">
+                      <span>{activeDomain === 'all' ? 'ALL' : selectedDomain.number}</span>
+                      <strong>{filteredKnowledgeItems.length} / {knowledgeItems.length}</strong>
+                    </div>
+                    <div>
+                      <p className="section-kicker">
+                        {activeDomain === 'all' ? 'STUDY ARCHIVE / 전체 학습 기록' : `${selectedDomain.number} / ${selectedDomain.korean}`}
+                      </p>
+                      <h3>{activeDomain === 'all' ? 'All Study Notes' : selectedDomain.title}</h3>
+                      <p>
+                        {activeDomain === 'all'
+                          ? '검색하거나 분야를 선택해 빠르게 좁힐 수 있습니다.'
+                          : selectedDomain.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="knowledge-note-list">
+                    {displayedKnowledgeItems.map((item, index) => (
+                      <a
+                        key={item.id}
+                        className="knowledge-note"
+                        href={`#note/${item.slug}`}
+                        aria-label={`${item.title} 상세 보기`}
+                      >
+                        <span className="note-index">{String(index + 1).padStart(2, '0')}</span>
+                        <div>
+                          <span className="note-type">{activeDomain === 'all' ? `${item.domainTitle} / STUDY` : 'STUDY'}</span>
+                          <h4>{item.title}</h4>
+                        </div>
+                        <div className="note-meta">
+                          <time dateTime={item.date}>{item.date.replaceAll('-', '.')}</time>
+                          <span className="note-open">READ ↗</span>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                  {filteredKnowledgeItems.length === 0 && (
+                    <div className="empty-state">검색 결과가 없습니다.</div>
+                  )}
+                  {displayedKnowledgeItems.length < filteredKnowledgeItems.length && (
+                    <button
+                      className="knowledge-more"
+                      type="button"
+                      onClick={() => setVisibleKnowledgeLimit((current) => current + 12)}
+                    >
+                      MORE NOTES <span>{displayedKnowledgeItems.length} / {filteredKnowledgeItems.length}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         <section id="experience" className="section journey-section">
           <div className="container">
             <div className="section-heading reveal" ref={addReveal}>
               <div>
-                <p className="section-kicker">04 / JOURNEY</p>
+                <p className="section-kicker">{hasStudyNotes ? '04' : '03'} / JOURNEY</p>
                 <h2>Journey</h2>
               </div>
-              <p>현재의 학습 배경입니다.</p>
+              <p>전공과 교육 이력을 소개합니다.</p>
             </div>
             <div className="journey-list">
               {experienceItems.map((item, index) => (
@@ -1128,7 +1074,7 @@ function App() {
         <section className="contact-section">
           <div className="container contact-card reveal" ref={addReveal}>
             <div>
-              <p className="section-kicker">05 / LINKS</p>
+              <p className="section-kicker">{hasStudyNotes ? '05' : '04'} / LINKS</p>
               <h2>More</h2>
             </div>
             <div className="contact-copy">
