@@ -16,8 +16,10 @@
       ]
     },
     {
-      "id": "security-101",
-      "title": "보안 기초 101",
+      "id": "tryhackme",
+      "title": "TryHackMe 학습기록",
+      "course": "Cyber Security 101",
+      "courseUrl": "https://tryhackme.com/path/outline/cybersecurity101",
       "items": [
         {
           "id": "security-101-cve-cvss",

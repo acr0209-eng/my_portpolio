@@ -88,6 +88,15 @@ function StudyCode({ children }) {
 
 const studyComponents = { ...markdownComponents, img: StudyDiagram, pre: StudyCode };
 
+function StudyLabel({ item }) {
+  return (
+    <span className="study-label">
+      {item.domainTitle} · {item.number}
+      {item.course && <small>{item.course}</small>}
+    </span>
+  );
+}
+
 function PublishedDate({ date }) {
   return <time className="published-date" dateTime={date}>게시일 {date.replaceAll('-', '.')}</time>;
 }
@@ -174,6 +183,8 @@ const knowledgeItems = knowledgeData.domains.flatMap((domain) =>
     ...item,
     domainId: domain.id,
     domainTitle: domain.title,
+    course: domain.course,
+    courseUrl: domain.courseUrl,
   })),
 );
 
@@ -366,7 +377,7 @@ function App() {
   const normalizedKnowledgeQuery = knowledgeQuery.trim().toLocaleLowerCase('ko-KR');
   const filteredKnowledgeItems = normalizedKnowledgeQuery
     ? visibleKnowledgeItems.filter((item) =>
-      `${item.title} ${item.domainTitle} ${item.summary} ${item.keywords || ''}`.toLocaleLowerCase('ko-KR').includes(normalizedKnowledgeQuery))
+      `${item.title} ${item.domainTitle} ${item.course || ''} ${item.summary} ${item.keywords || ''}`.toLocaleLowerCase('ko-KR').includes(normalizedKnowledgeQuery))
     : visibleKnowledgeItems;
   const displayedKnowledgeItems = filteredKnowledgeItems.slice(0, visibleKnowledgeLimit);
 
@@ -382,7 +393,7 @@ function App() {
     : null;
 
   const nextLesson = selectedKnowledgeItem && knowledgeItems.find((item) =>
-    item.domainId === selectedKnowledgeItem.domainId &&
+    item.domainId === selectedKnowledgeItem.domainId && item.course === selectedKnowledgeItem.course &&
     Number(item.number) === Number(selectedKnowledgeItem.number) + 1);
 
   useEffect(() => {
@@ -593,10 +604,15 @@ function App() {
               <article className="journal-article">
                 <header className="journal-head">
                   <div className="journal-meta">
-                    <span>{selectedKnowledgeItem.domainTitle} · {selectedKnowledgeItem.number}</span>
+                    <StudyLabel item={selectedKnowledgeItem} />
                     <PublishedDate date={selectedKnowledgeItem.date} />
                   </div>
                   <h1>{selectedKnowledgeItem.title}</h1>
+                  {selectedKnowledgeItem.courseUrl && (
+                    <a className="course-link" href={selectedKnowledgeItem.courseUrl} target="_blank" rel="noreferrer">
+                      TryHackMe · {selectedKnowledgeItem.course} 과정 보기 ↗
+                    </a>
+                  )}
                 </header>
                 <div className="markdown-body journal-body">
                   {knowledgeContentLoading && <p role="status">글을 불러오는 중입니다…</p>}
@@ -618,7 +634,7 @@ function App() {
                 </div>
                 {nextLesson && (
                   <a className="journal-next" href={`#note/${nextLesson.slug}`}>
-                    <span>다음 글 · {nextLesson.domainTitle} {nextLesson.number}</span>
+                    <span>다음 글 · {nextLesson.course || nextLesson.domainTitle} {nextLesson.number}</span>
                     <strong>{nextLesson.title} →</strong>
                   </a>
                 )}
@@ -1001,7 +1017,7 @@ function App() {
                 {displayedKnowledgeItems.map((item) => (
                   <a key={item.id} className="journal-entry" href={`#note/${item.slug}`}>
                     <div className="journal-meta">
-                      <span>{item.domainTitle} · {item.number}</span>
+                      <StudyLabel item={item} />
                       <PublishedDate date={item.date} />
                     </div>
                     <div className="journal-info">

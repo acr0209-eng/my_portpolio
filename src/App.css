@@ -1039,6 +1039,27 @@ select:focus-visible {
   font-weight: 750;
 }
 
+.study-label {
+  display: grid;
+  gap: 3px;
+}
+
+.study-label small {
+  font-size: .94rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.course-link {
+  display: inline-block;
+  color: var(--blue);
+  font-size: .96rem;
+  font-weight: 600;
+  margin-top: 18px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .published-date {
   color: var(--muted);
   font-size: .94rem;
