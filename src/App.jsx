@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -46,6 +47,37 @@ const markdownComponents = {
     </div>
   ),
 };
+
+function StudyDiagram({ src, alt }) {
+  const dialog = useRef(null);
+  const url = src.startsWith('study/') ? import.meta.env.BASE_URL + src : src;
+  return (
+    <>
+      <button type="button" className="study-figure" aria-label={`그림 확대 · ${alt}`}
+        onClick={() => dialog.current.showModal()}>
+        <img src={url} alt={alt} />
+        <span>그림 확대 ↗</span>
+      </button>
+      {createPortal(
+        <dialog className="diagram-modal" aria-label="그림 확대 보기" ref={dialog}
+          onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+          <div className="diagram-controls">
+            <a href={url} target="_blank" rel="noreferrer">원본 열기 ↗</a>
+            <button type="button" onClick={() => dialog.current.close()}>닫기 ×</button>
+          </div>
+          <div className="diagram-scroll"><img src={url} alt={alt} /></div>
+        </dialog>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+const studyComponents = { ...markdownComponents, img: StudyDiagram };
+
+function PublishedDate({ date }) {
+  return <time className="published-date" dateTime={date}>게시일 {date.replaceAll('-', '.')}</time>;
+}
 
 const normalizeMarkdown = (source = '') => {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
@@ -129,7 +161,6 @@ const knowledgeItems = knowledgeData.domains.flatMap((domain) =>
     ...item,
     domainId: domain.id,
     domainTitle: domain.title,
-    domainKorean: domain.korean,
   })),
 );
 
@@ -152,6 +183,7 @@ const formatDate = (value) => {
   const millis = getMillis(value);
   if (!millis) return '';
   return new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -313,14 +345,13 @@ function App() {
   const filteredPosts = activeFilter === '전체'
     ? displayedPosts
     : displayedPosts.filter((post) => post.category === activeFilter);
-  const selectedDomain = knowledgeData.domains.find((domain) => domain.id === activeDomain);
   const visibleKnowledgeItems = activeDomain === 'all'
     ? orderedKnowledgeItems
     : orderedKnowledgeItems.filter((item) => item.domainId === activeDomain);
   const normalizedKnowledgeQuery = knowledgeQuery.trim().toLocaleLowerCase('ko-KR');
   const filteredKnowledgeItems = normalizedKnowledgeQuery
     ? visibleKnowledgeItems.filter((item) =>
-      `${item.title} ${item.domainTitle} ${item.domainKorean}`.toLocaleLowerCase('ko-KR').includes(normalizedKnowledgeQuery))
+      `${item.title} ${item.domainTitle} ${item.summary}`.toLocaleLowerCase('ko-KR').includes(normalizedKnowledgeQuery))
     : visibleKnowledgeItems;
   const displayedKnowledgeItems = filteredKnowledgeItems.slice(0, visibleKnowledgeLimit);
 
@@ -334,6 +365,11 @@ function App() {
   const selectedKnowledgeItem = knowledgeSlug
     ? knowledgeItems.find((item) => item.slug === knowledgeSlug || item.id === knowledgeSlug)
     : null;
+
+  useEffect(() => {
+    const title = selectedKnowledgeItem?.title || selectedPost?.title;
+    document.title = title ? `${title} · 이재원` : '이재원 · Industrial Security Portfolio';
+  }, [selectedKnowledgeItem, selectedPost]);
 
   useEffect(() => {
     if (!knowledgeSlug || !selectedKnowledgeItem?.hasContent) {
@@ -354,7 +390,7 @@ function App() {
         return response.json();
       })
       .then((data) => {
-        const note = data.notes?.[knowledgeSlug];
+        const note = data.notes?.[selectedKnowledgeItem.slug];
         if (!note) throw new Error('본문 데이터가 없습니다.');
         setSelectedKnowledgeContent(note);
       })
@@ -484,7 +520,10 @@ function App() {
 
   const renderShell = (content) => (
     <div className="site-shell">
-      <a className="skip-link" href="#main-content">본문으로 바로가기</a>
+      <a className="skip-link" href="#main-content" onClick={(event) => {
+        event.preventDefault();
+        document.getElementById('main-content')?.focus();
+      }}>본문으로 바로가기</a>
       <div className="ambient ambient-one" aria-hidden="true" />
       <div className="ambient ambient-two" aria-hidden="true" />
       {content}
@@ -505,10 +544,10 @@ function App() {
           <a className="nav-back" href={backLink.href}>{backLink.label} <span>↗</span></a>
         ) : (
           <nav className="nav-links" aria-label="주요 메뉴">
-            <a href="#about">ABOUT</a>
-            <a href="#work">WORK</a>
-            {hasStudyNotes && <a href="#knowledge">STUDY</a>}
-            <a href="#experience">JOURNEY</a>
+            <a href="#about">소개</a>
+            <a href="#work">작업</a>
+            {hasStudyNotes && <a href="#knowledge">학습일지</a>}
+            <a href="#experience">이력</a>
           </nav>
         )}
       </div>
@@ -519,76 +558,53 @@ function App() {
     return renderShell(
       <>
         {renderHeader(hasStudyNotes
-          ? { href: '#knowledge', label: 'BACK TO ATLAS' }
-          : { href: '#work', label: 'BACK TO WORK' })}
-        <main id="main-content" className="article-page knowledge-article-page">
+          ? { href: '#knowledge', label: '학습일지 목록' }
+          : { href: '#work', label: '작업 목록' })}
+        <main tabIndex={-1} id="main-content" className="article-page knowledge-article-page">
           {!selectedKnowledgeItem ? (
             <div className="container empty-page">
               <p className="section-kicker">404 / NOTE NOT FOUND</p>
               <h1>학습 기록을 찾을 수 없습니다.</h1>
               <a className="primary-button" href={hasStudyNotes ? '#knowledge' : '#work'}>
-                {hasStudyNotes ? 'Study Notes로 돌아가기' : 'Selected Work 보기'}
+                {hasStudyNotes ? '학습일지로 돌아가기' : 'Selected Work 보기'}
               </a>
             </div>
           ) : (
             <>
-              <section className="article-hero knowledge-article-hero">
-                <div className="container">
-                  <div className="article-breadcrumb">
-                    <span>{selectedKnowledgeItem.type}</span>
-                    <span>{selectedKnowledgeItem.domainTitle}</span>
+              <article className="journal-article">
+                <header className="journal-head">
+                  <div className="journal-meta">
+                    <span>{selectedKnowledgeItem.domainTitle} · {selectedKnowledgeItem.number}</span>
+                    <PublishedDate date={selectedKnowledgeItem.date} />
                   </div>
                   <h1>{selectedKnowledgeItem.title}</h1>
-                  <p className="article-summary">{selectedKnowledgeItem.summary}</p>
-                  <div className="article-facts">
-                    <div><span>DATE</span><strong>{selectedKnowledgeItem.date.replaceAll('-', '.')}</strong></div>
-                    <div><span>TYPE</span><strong>{selectedKnowledgeItem.type}</strong></div>
-                    <div><span>DOMAIN</span><strong>{selectedKnowledgeItem.domainKorean}</strong></div>
-                  </div>
+                </header>
+                <div className="markdown-body journal-body">
+                  {knowledgeContentLoading && <p role="status">글을 불러오는 중입니다…</p>}
+                  {knowledgeContentError && (
+                    <p role="alert">본문을 불러오지 못했습니다. <button type="button" onClick={() => window.location.reload()}>다시 시도</button></p>
+                  )}
+                  {selectedKnowledgeContent?.body && (
+                    <ReactMarkdown remarkPlugins={markdownPlugins} components={studyComponents}>
+                      {normalizeMarkdown(selectedKnowledgeContent.body)}
+                    </ReactMarkdown>
+                  )}
+                  {selectedKnowledgeContent?.details?.map(({ title, body }) => (
+                    <details className="journal-details" key={title}>
+                      <summary>{title}</summary>
+                      <ReactMarkdown remarkPlugins={markdownPlugins} components={studyComponents}>{body}</ReactMarkdown>
+                    </details>
+                  ))}
+                  {!selectedKnowledgeItem.hasContent && <p>{selectedKnowledgeItem.summary}</p>}
                 </div>
-              </section>
-              <section className="article-body-section">
-                <div className="article-layout container">
-                  <aside className="article-aside">
-                    <p className="micro-label">KNOWLEDGE NOTE</p>
-                    <p>{selectedKnowledgeItem.hasContent ? 'FULL STUDY NOTE' : 'NOTION INDEX'}</p>
-                    <div className="tag-list">
-                      <span>{selectedKnowledgeItem.type}</span>
-                      <span>{selectedKnowledgeItem.domainTitle}</span>
-                    </div>
-                  </aside>
-                  <article className="article-content">
-                    <div className="markdown-body knowledge-markdown-body">
-                      {knowledgeContentLoading && <p className="content-status">Notion 학습 내용을 불러오는 중입니다…</p>}
-                      {knowledgeContentError && (
-                        <p className="content-status content-status-error">본문을 불러오지 못했습니다. 아래 Notion 원문을 이용해 주세요.</p>
-                      )}
-                      {selectedKnowledgeContent?.body && (
-                        <ReactMarkdown remarkPlugins={markdownPlugins} components={markdownComponents}>
-                          {normalizeMarkdown(selectedKnowledgeContent.body)}
-                        </ReactMarkdown>
-                      )}
-                      {!selectedKnowledgeItem.hasContent && (
-                        <>
-                          <h2>기록 개요</h2>
-                          <p>{selectedKnowledgeItem.summary}</p>
-                          <p>프로젝트·실습·보고서 원문은 아래 Notion 출처에서 확인할 수 있습니다.</p>
-                        </>
-                      )}
-                    </div>
-                    <div className="source-panel">
-                      <div>
-                        <p className="micro-label">SOURCE / NOTION</p>
-                        <h2>원문과 전체 아카이브</h2>
-                      </div>
-                      <div className="source-actions">
-                        <a className="primary-button" href={selectedKnowledgeItem.notionUrl} target="_blank" rel="noreferrer">Notion 원문 보기 ↗</a>
-                        <a className="outline-button" href="#knowledge">Atlas로 돌아가기</a>
-                      </div>
-                    </div>
-                  </article>
-                </div>
-              </section>
+                <footer className="journal-end">
+                  <a className="outline-button" href="#knowledge">← 학습일지 목록</a>
+                  <a className="text-link" href="#main-content" onClick={(event) => {
+                    event.preventDefault();
+                    window.scrollTo({ top: 0 });
+                  }}>맨 위로 ↑</a>
+                </footer>
+              </article>
             </>
           )}
         </main>
@@ -599,8 +615,8 @@ function App() {
   if (postSlug) {
     return renderShell(
       <>
-        {renderHeader({ href: '#work', label: 'BACK TO WORK' })}
-        <main id="main-content" className="article-page">
+        {renderHeader({ href: '#work', label: '작업 목록' })}
+        <main tabIndex={-1} id="main-content" className="article-page">
           {!selectedPost ? (
             <div className="container empty-page">
               <p className="section-kicker">404 / CASE NOT FOUND</p>
@@ -670,7 +686,7 @@ function App() {
     return renderShell(
       <>
         {renderHeader({ href: '#home', label: 'BACK HOME' })}
-        <main id="main-content" className="admin-page container">
+        <main tabIndex={-1} id="main-content" className="admin-page container">
           <p className="section-kicker">PRIVATE / CONTENT SYSTEM</p>
           <h1>Portfolio CMS</h1>
           <p className="admin-intro">Firebase 계정으로 로그인한 관리자만 글을 작성, 수정, 삭제할 수 있습니다.</p>
@@ -759,7 +775,7 @@ function App() {
   return renderShell(
     <>
       {renderHeader()}
-      <main id="main-content">
+      <main tabIndex={-1} id="main-content">
         <section id="home" className="hero-section">
           <div className="wide-container hero-layout">
             <div className="hero-copy reveal" ref={addReveal}>
@@ -768,15 +784,15 @@ function App() {
                 SECURITY STUDENT / SEOUL
               </div>
               <h1>
-                기술과 조직을 함께 보는
+                기술과 조직을 함께 보는<br />
                 <span>보안 학습자</span>입니다.
               </h1>
               <p className="hero-lead">
                 산업보안을 전공하며 인프라·클라우드 보안을 직접 실습하고 기록합니다.
               </p>
               <div className="hero-actions">
-                <a className="primary-button" href="#work">VIEW WORK <span>↓</span></a>
-                {hasStudyNotes && <a className="text-link" href="#knowledge">STUDY {knowledgeItems.length} →</a>}
+                <a className="primary-button" href="#work">작업 보기 <span>↓</span></a>
+                {hasStudyNotes && <a className="text-link" href="#knowledge">학습일지 보기 →</a>}
               </div>
             </div>
 
@@ -842,7 +858,7 @@ function App() {
             <div className="section-heading reveal" ref={addReveal}>
               <div>
                 <p className="section-kicker">02 / SELECTED WORK</p>
-                <h2>Case files & field notes</h2>
+                <h2>프로젝트와 글</h2>
               </div>
               <p>대표 프로젝트와 케이스 스터디입니다.</p>
             </div>
@@ -894,7 +910,7 @@ function App() {
                     <div className="featured-copy">
                       <div className="case-card-top featured-case-top">
                         <span>{displayIndex}</span>
-                        <span>{post.isNotion ? 'NOTION ARCHIVE' : 'FIELD NOTE'}</span>
+                        <time dateTime={post.date}>{post.date?.replaceAll('-', '.')}</time>
                       </div>
                       <p className="case-meta">FEATURED / {post.category}</p>
                       <h3>{post.title}</h3>
@@ -903,7 +919,7 @@ function App() {
                         {post.tags?.map((tag) => <span key={tag}>{tag}</span>)}
                       </div>
                       <a className="case-link" href={`#post/${encodeURIComponent(post.slug || post.id)}`}>
-                        CASE STUDY <span>↗</span>
+                        자세히 보기 <span>↗</span>
                       </a>
                     </div>
                   </article>
@@ -911,7 +927,7 @@ function App() {
                   <article className="case-card reveal" data-category={post.category} key={post.id} ref={addReveal}>
                     <div className="case-card-top">
                       <span>{displayIndex}</span>
-                      <span>{post.isNotion ? 'NOTION ARCHIVE' : 'FIELD NOTE'}</span>
+                      <time dateTime={post.date}>{post.date?.replaceAll('-', '.')}</time>
                     </div>
                     <div>
                       <p className="case-meta">{post.category || 'WRITING'}</p>
@@ -937,110 +953,45 @@ function App() {
             <div className="container">
               <div className="section-heading reveal" ref={addReveal}>
                 <div>
-                  <p className="section-kicker">03 / KNOWLEDGE ATLAS</p>
-                  <h2>Study Notes</h2>
+                  <p className="section-kicker">03 / STUDY NOTES</p>
+                  <h2>학습일지</h2>
                 </div>
-                <p>공부 기록 {knowledgeItems.length}개를 {knowledgeData.domains.length}개 분야로 정리했습니다.</p>
+                {knowledgeItems.length > 1 && (
+                  <input className="journal-search" type="search" aria-label="학습일지 검색"
+                    value={knowledgeQuery} placeholder="제목, 과목, 내용 검색"
+                    onChange={(event) => setKnowledgeQuery(event.target.value)} />
+                )}
               </div>
-
-              <div className="atlas-summary reveal" ref={addReveal}>
-                <div>
-                  <strong>{knowledgeItems.length}</strong>
-                  <span>STUDY NOTES</span>
-                </div>
-                <div>
-                  <strong>{knowledgeData.domains.length}</strong>
-                  <span>LEARNING DOMAINS</span>
-                </div>
-              </div>
-
-              <div className="knowledge-browser">
-                <div className="type-filter study-domain-filter" role="group" aria-label="학습 분야">
-                  <button
-                    type="button"
-                    className={activeDomain === 'all' ? 'active' : ''}
-                    onClick={() => handleKnowledgeDomainChange('all')}
-                    aria-pressed={activeDomain === 'all'}
-                  >
-                    ALL STUDY <sup>{knowledgeItems.length}</sup>
-                  </button>
-                  {knowledgeData.domains.map((domain) => (
-                    <button
-                      type="button"
-                      key={domain.id}
-                      className={activeDomain === domain.id ? 'active' : ''}
-                      onClick={() => handleKnowledgeDomainChange(domain.id)}
-                      aria-pressed={activeDomain === domain.id}
-                    >
-                      {domain.number} {domain.title} <sup>{domain.items.length}</sup>
+              {knowledgeData.domains.length > 1 && (
+                <div className="filter-bar" role="group" aria-label="학습 과목">
+                  {[{ id: 'all', title: '전체', items: knowledgeItems }, ...knowledgeData.domains].map((domain) => (
+                    <button type="button" key={domain.id} className={activeDomain === domain.id ? 'active' : ''}
+                      onClick={() => handleKnowledgeDomainChange(domain.id)} aria-pressed={activeDomain === domain.id}>
+                      {domain.title}<sup>{domain.items.length}</sup>
                     </button>
                   ))}
                 </div>
-
-                <div className="atlas-detail">
-                  <div className="knowledge-toolbar">
-                    <label>
-                      <span>SEARCH NOTES</span>
-                      <input
-                        type="search"
-                        value={knowledgeQuery}
-                        onChange={(event) => setKnowledgeQuery(event.target.value)}
-                        placeholder="제목 또는 분야 검색"
-                      />
-                    </label>
-                    <p><strong>{filteredKnowledgeItems.length}</strong> NOTES</p>
-                  </div>
-                  <div className="atlas-detail-header atlas-study-header">
-                    <div className="atlas-scope-count">
-                      <span>{activeDomain === 'all' ? 'ALL' : selectedDomain.number}</span>
-                      <strong>{filteredKnowledgeItems.length} / {knowledgeItems.length}</strong>
+              )}
+              <div className="journal-list">
+                {displayedKnowledgeItems.map((item) => (
+                  <a key={item.id} className="journal-entry" href={`#note/${item.slug}`}>
+                    <div className="journal-meta">
+                      <span>{item.domainTitle} · {item.number}</span>
+                      <PublishedDate date={item.date} />
                     </div>
-                    <div>
-                      <p className="section-kicker">
-                        {activeDomain === 'all' ? 'STUDY ARCHIVE / 전체 학습 기록' : `${selectedDomain.number} / ${selectedDomain.korean}`}
-                      </p>
-                      <h3>{activeDomain === 'all' ? 'All Study Notes' : selectedDomain.title}</h3>
-                      <p>
-                        {activeDomain === 'all'
-                          ? '검색하거나 분야를 선택해 빠르게 좁힐 수 있습니다.'
-                          : selectedDomain.description}
-                      </p>
+                    <div className="journal-info">
+                      <h3>{item.title}</h3>
+                      <p>{item.summary}</p>
                     </div>
-                  </div>
-
-                  <div className="knowledge-note-list">
-                    {displayedKnowledgeItems.map((item, index) => (
-                      <a
-                        key={item.id}
-                        className="knowledge-note"
-                        href={`#note/${item.slug}`}
-                        aria-label={`${item.title} 상세 보기`}
-                      >
-                        <span className="note-index">{String(index + 1).padStart(2, '0')}</span>
-                        <div>
-                          <span className="note-type">{activeDomain === 'all' ? `${item.domainTitle} / STUDY` : 'STUDY'}</span>
-                          <h4>{item.title}</h4>
-                        </div>
-                        <div className="note-meta">
-                          <time dateTime={item.date}>{item.date.replaceAll('-', '.')}</time>
-                          <span className="note-open">READ ↗</span>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                  {filteredKnowledgeItems.length === 0 && (
-                    <div className="empty-state">검색 결과가 없습니다.</div>
-                  )}
-                  {displayedKnowledgeItems.length < filteredKnowledgeItems.length && (
-                    <button
-                      className="knowledge-more"
-                      type="button"
-                      onClick={() => setVisibleKnowledgeLimit((current) => current + 12)}
-                    >
-                      MORE NOTES <span>{displayedKnowledgeItems.length} / {filteredKnowledgeItems.length}</span>
-                    </button>
-                  )}
-                </div>
+                    <span aria-hidden="true" className="journal-arrow">↗</span>
+                  </a>
+                ))}
+                {!filteredKnowledgeItems.length && <p role="status">검색 결과가 없습니다.</p>}
+                {displayedKnowledgeItems.length < filteredKnowledgeItems.length && (
+                  <button className="outline-button" type="button" onClick={() => setVisibleKnowledgeLimit((n) => n + 12)}>
+                    더 보기 ({displayedKnowledgeItems.length} / {filteredKnowledgeItems.length})
+                  </button>
+                )}
               </div>
             </div>
           </section>
@@ -1051,9 +1002,8 @@ function App() {
             <div className="section-heading reveal" ref={addReveal}>
               <div>
                 <p className="section-kicker">{hasStudyNotes ? '04' : '03'} / JOURNEY</p>
-                <h2>Journey</h2>
+                <h2>교육 이력</h2>
               </div>
-              <p>전공과 교육 이력을 소개합니다.</p>
             </div>
             <div className="journey-list">
               {experienceItems.map((item, index) => (
@@ -1075,7 +1025,7 @@ function App() {
           <div className="container contact-card reveal" ref={addReveal}>
             <div>
               <p className="section-kicker">{hasStudyNotes ? '05' : '04'} / LINKS</p>
-              <h2>More</h2>
+              <h2>관련 링크</h2>
             </div>
             <div className="contact-copy">
               <div className="contact-links">

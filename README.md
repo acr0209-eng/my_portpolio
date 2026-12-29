@@ -11,7 +11,7 @@ React + Vite 기반 포트폴리오 사이트입니다.
 
 - **Selected Work**에는 `src/data/posts.json`에 등록한 작업과 CMS에서 공개한 글을 표시합니다.
 - **Journey**의 교육 이력은 `src/App.jsx`의 `experienceItems`에서 관리합니다.
-- **Study Notes**는 `src/data/knowledge.json`의 `domains[].items`에 공개할 글이 있을 때만 표시합니다. 본문이 있는 글은 `public/knowledge-content.json`의 `notes[slug].body`에서 Markdown을 읽습니다. `public`에 넣은 파일은 목록에 없어도 배포됩니다.
+- **Study Notes**는 `src/data/knowledge.json`의 `domains[].items`에 공개할 글이 있을 때만 표시합니다. 본문이 있는 글은 `public/knowledge-content.json`의 `notes[slug].body`에서 Markdown을 읽습니다. `date`에는 최초 게시일을 한국 시간 기준 `YYYY-MM-DD`로 기록하고 글을 수정해도 유지합니다. 본문의 `study/` 이미지 경로는 배포 기본 경로에 맞춰 표시합니다. `public`에 넣은 파일은 목록에 없어도 배포됩니다.
 
 ## 자동 배포
 

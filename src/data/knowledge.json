@@ -1,3 +1,19 @@
 {
-  "domains": []
+  "domains": [
+    {
+      "id": "computer-network",
+      "title": "컴퓨터네트워크",
+      "items": [
+        {
+          "id": "4453f93e21d5813dbddec877bd825a59",
+          "slug": "packet-path-and-logs",
+          "title": "패킷은 어디를 지나고, 어느 장비에 흔적이 남을까?",
+          "number": "01",
+          "date": "2026-12-30",
+          "summary": "방화벽은 통신을 허용했는데 문서는 왜 열리지 않을까? 웹 요청이 지나가는 경로를 따라가며 장비마다 어떤 기록이 남는지 살펴본다.",
+          "hasContent": true
+        }
+      ]
+    }
+  ]
 }
