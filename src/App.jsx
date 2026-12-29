@@ -73,7 +73,20 @@ function StudyDiagram({ src, alt }) {
   );
 }
 
-const studyComponents = { ...markdownComponents, img: StudyDiagram };
+function StudyCode({ children }) {
+  if (children?.props?.className !== 'language-terminal') return <pre>{children}</pre>;
+  const lines = String(children.props.children).trimEnd().split('\n');
+  return (
+    <figure className="lab-console">
+      <figcaption>Git Bash <span>예제 실행 기록</span></figcaption>
+      <pre tabIndex={0} aria-label="명령과 실행 결과"><code>{lines.map((line, i) => (
+        <span key={i} className={line.startsWith('$ ') ? 'lab-command' : undefined}>{line}{'\n'}</span>
+      ))}</code></pre>
+    </figure>
+  );
+}
+
+const studyComponents = { ...markdownComponents, img: StudyDiagram, pre: StudyCode };
 
 function PublishedDate({ date }) {
   return <time className="published-date" dateTime={date}>게시일 {date.replaceAll('-', '.')}</time>;
@@ -215,7 +228,9 @@ const orderedNotionPosts = sortPortfolioPosts(notionPosts);
 
 const hasStudyNotes = knowledgeItems.length > 0;
 const orderedKnowledgeItems = [...knowledgeItems].sort(
-  (a, b) => getMillis(b.date) - getMillis(a.date) || a.title.localeCompare(b.title, 'ko-KR'),
+  (a, b) => getMillis(b.date) - getMillis(a.date)
+    || a.domainId.localeCompare(b.domainId)
+    || Number(a.number) - Number(b.number),
 );
 
 function App() {
@@ -351,7 +366,7 @@ function App() {
   const normalizedKnowledgeQuery = knowledgeQuery.trim().toLocaleLowerCase('ko-KR');
   const filteredKnowledgeItems = normalizedKnowledgeQuery
     ? visibleKnowledgeItems.filter((item) =>
-      `${item.title} ${item.domainTitle} ${item.summary}`.toLocaleLowerCase('ko-KR').includes(normalizedKnowledgeQuery))
+      `${item.title} ${item.domainTitle} ${item.summary} ${item.keywords || ''}`.toLocaleLowerCase('ko-KR').includes(normalizedKnowledgeQuery))
     : visibleKnowledgeItems;
   const displayedKnowledgeItems = filteredKnowledgeItems.slice(0, visibleKnowledgeLimit);
 
@@ -365,6 +380,10 @@ function App() {
   const selectedKnowledgeItem = knowledgeSlug
     ? knowledgeItems.find((item) => item.slug === knowledgeSlug || item.id === knowledgeSlug)
     : null;
+
+  const nextLesson = selectedKnowledgeItem && knowledgeItems.find((item) =>
+    item.domainId === selectedKnowledgeItem.domainId &&
+    Number(item.number) === Number(selectedKnowledgeItem.number) + 1);
 
   useEffect(() => {
     const title = selectedKnowledgeItem?.title || selectedPost?.title;
@@ -392,7 +411,7 @@ function App() {
       .then((data) => {
         const note = data.notes?.[selectedKnowledgeItem.slug];
         if (!note) throw new Error('본문 데이터가 없습니다.');
-        setSelectedKnowledgeContent(note);
+        if (!controller.signal.aborted) setSelectedKnowledgeContent(note);
       })
       .catch((error) => {
         if (error.name !== 'AbortError') setKnowledgeContentError(error.message);
@@ -597,6 +616,12 @@ function App() {
                   ))}
                   {!selectedKnowledgeItem.hasContent && <p>{selectedKnowledgeItem.summary}</p>}
                 </div>
+                {nextLesson && (
+                  <a className="journal-next" href={`#note/${nextLesson.slug}`}>
+                    <span>다음 글 · {nextLesson.domainTitle} {nextLesson.number}</span>
+                    <strong>{nextLesson.title} →</strong>
+                  </a>
+                )}
                 <footer className="journal-end">
                   <a className="outline-button" href="#knowledge">← 학습일지 목록</a>
                   <a className="text-link" href="#main-content" onClick={(event) => {
@@ -958,7 +983,7 @@ function App() {
                 </div>
                 {knowledgeItems.length > 1 && (
                   <input className="journal-search" type="search" aria-label="학습일지 검색"
-                    value={knowledgeQuery} placeholder="제목, 과목, 내용 검색"
+                    value={knowledgeQuery} placeholder="제목, 과목, 키워드 검색"
                     onChange={(event) => setKnowledgeQuery(event.target.value)} />
                 )}
               </div>

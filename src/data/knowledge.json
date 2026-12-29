@@ -14,6 +14,42 @@
           "hasContent": true
         }
       ]
+    },
+    {
+      "id": "security-101",
+      "title": "보안 기초 101",
+      "items": [
+        {
+          "id": "security-101-cve-cvss",
+          "slug": "security-101-cve-cvss",
+          "title": "CVE 번호와 CVSS 점수는 각각 무엇을 알려 줄까?",
+          "number": "01",
+          "date": "2026-12-30",
+          "summary": "취약점 공지에 나오는 식별 번호, 심각도, 재현 자료의 차이를 살펴보고 Shodan과 VirusTotal이 보여 주는 정보도 구분해 본다.",
+          "keywords": "PoC 보안 검색 공개 정보 GitHub 취약점",
+          "hasContent": true
+        },
+        {
+          "id": "security-101-linux-files",
+          "slug": "security-101-linux-files",
+          "title": "리눅스에서 파일과 그 안의 문장을 찾는 법",
+          "number": "02",
+          "date": "2026-12-30",
+          "summary": "현재 경로를 기준으로 ls와 cd를 이해하고, 숨김 파일을 살펴본 뒤 find와 grep으로 로그 한 줄을 찾아본다.",
+          "keywords": "pwd whoami cat ls -aF cd .. cd - man bash 경로 옵션 플래그 Linux",
+          "hasContent": true
+        },
+        {
+          "id": "security-101-shell",
+          "slug": "security-101-shell",
+          "title": "셸에서 >와 >>, &와 &&는 어떻게 다를까?",
+          "number": "03",
+          "date": "2026-12-30",
+          "summary": "같은 명령도 기호에 따라 출력이 저장되는 방식과 다음 명령의 실행 조건이 달라진다. SSH 접속 뒤에는 어느 컴퓨터가 명령을 처리하는지도 살펴본다.",
+          "keywords": "Linux 리눅스 bash echo cat 리다이렉션 백그라운드 조건부 실행 원격 접속 표준 출력",
+          "hasContent": true
+        }
+      ]
     }
   ]
 }
