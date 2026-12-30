@@ -50,6 +50,46 @@
           "summary": "같은 명령도 기호에 따라 출력이 저장되는 방식과 다음 명령의 실행 조건이 달라진다. SSH 접속 뒤에는 어느 컴퓨터가 명령을 처리하는지도 살펴본다.",
           "keywords": "Linux 리눅스 bash echo cat 리다이렉션 백그라운드 조건부 실행 원격 접속 표준 출력",
           "hasContent": true
+        },
+        {
+          "id": "security-101-copy-move",
+          "slug": "security-101-copy-move",
+          "title": "파일을 복사한 뒤 이름을 바꾸면 원본은 어떻게 될까?",
+          "number": "04",
+          "date": "2026-12-30",
+          "summary": "touch와 mkdir로 파일과 폴더를 만들고, cp와 mv를 실행한 뒤 원본과 사본이 각각 어디에 남는지 확인한다.",
+          "keywords": "리눅스 Linux 디렉터리 경로 /etc/os-release /tmp /root /var/log",
+          "hasContent": true
+        },
+        {
+          "id": "security-101-permissions",
+          "slug": "security-101-permissions",
+          "title": "파일 이름은 보이는데 왜 열리지 않을까?",
+          "number": "05",
+          "date": "2026-12-30",
+          "summary": "ls -l의 권한 표시를 읽고, 파일과 디렉터리에서 r·w·x의 의미가 어떻게 달라지는지 살펴본다.",
+          "keywords": "리눅스 Linux 소유자 그룹 사용자 전환 su root su -l ls -a rwx",
+          "hasContent": true
+        },
+        {
+          "id": "security-101-nano",
+          "slug": "security-101-nano",
+          "title": "Nano에서 Ctrl + O를 눌렀는데 왜 저장이 안 될까?",
+          "number": "06",
+          "date": "2026-12-30",
+          "summary": "Nano 화면 아래의 ^O와 ^X가 뜻하는 키를 알아보고 메모 한 줄을 저장한 뒤 다시 확인한다.",
+          "keywords": "리눅스 Linux 편집기 단축키 Ctrl Enter cat",
+          "hasContent": true
+        },
+        {
+          "id": "security-101-file-transfer",
+          "slug": "security-101-file-transfer",
+          "title": "wget과 scp로 파일을 가져오는 방법",
+          "number": "07",
+          "date": "2026-12-30",
+          "summary": "웹 주소로 내려받는 wget과 두 경로를 지정하는 scp를 비교한다. 원격 컴퓨터로 보낼 때와 받을 때 경로 순서도 확인한다.",
+          "keywords": "리눅스 Linux 복사 SSH 파일 전송 다운로드 URL",
+          "hasContent": true
         }
       ]
     }
